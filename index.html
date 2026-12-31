@@ -645,37 +645,7 @@ h2{font-size:clamp(24px,6.9vw,32px);text-shadow:0 0 22px rgba(230,198,125,.26)}
 <main id="app">
 
   <!-- ٠ · المظروف -->
-  <section class="screen" id="s-intro" data-screen="intro" aria-labelledby="intro-title">
-    <div class="wrap">
-      <p class="kicker">for you</p>
-      <p class="intro-to" id="intro-title">إلى رورو</p>
-      <div class="intro-star" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <defs>
-            <radialGradient id="gIntroStar" cx="42%" cy="36%" r="70%">
-              <stop offset="0" stop-color="#fffaea"/>
-              <stop offset=".6" stop-color="#f2d99a"/>
-              <stop offset="1" stop-color="#c99b3f"/>
-            </radialGradient>
-          </defs>
-          <path d="M12 2.2C12.7 8.1 15.9 11.3 21.8 12 15.9 12.7 12.7 15.9 12 21.8 11.3 15.9 8.1 12.7 2.2 12 8.1 11.3 11.3 8.1 12 2.2Z" fill="url(#gIntroStar)"/>
-        </svg>
-      </div>
-      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتح المظروف">
-        <div class="env-back"></div>
-        <div class="env-card">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-7.5-9.4A4.3 4.3 0 0 1 12 8.5a4.3 4.3 0 0 1 7.5 3.1C19.5 16.3 12 21 12 21z" fill="#c99b3f"/></svg>
-          <span>رورو</span>
-        </div>
-        <div class="env-front"></div>
-        <div class="env-flap">
-          <div class="env-flap-face"></div>
-          <div class="env-seal">ر</div>
-        </div>
-      </div>
-      <p class="hint">المس الغلاف</p>
-    </div>
-  </section>
+  
 
   <!-- ١ · القفل -->
   <section class="screen" id="s-lock" data-screen="lock" aria-labelledby="lock-title">
@@ -885,6 +855,7 @@ h2{font-size:clamp(24px,6.9vw,32px);text-shadow:0 0 22px rgba(230,198,125,.26)}
 {
   "name": "رورو",
   "unlock": "2027-01-01T00:00:00",
+  "preview": true,
   "born": {
     "y": 2011,
     "m": 1,
@@ -1633,37 +1604,6 @@ class Cake {
   }
 }
 
-/* ---------- ٠ · المظروف ---------- */
-class Envelope {
-  constructor(el, screen, onOpen) {
-    this.el = el;
-    this.screen = screen;
-    this.onOpen = onOpen;
-    this.opened = false;
-    el.addEventListener('click', (e) => { e.stopPropagation(); this.open(); });
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.open(); }
-    });
-    screen.addEventListener('click', (e) => {
-      if (e.target.closest('.envelope')) return;
-      this.open();
-    });
-  }
-
-  async open() {
-    if (this.opened) return;
-    this.opened = true;
-    sound.ensure();
-    sound.tone({ freq: 300, dur: 0.5, type: 'sine', gain: 0.09, to: 640 });
-    this.el.classList.add('is-open');
-    await wait(880);
-    sound.tone({ freq: 784, dur: 0.5, type: 'sine', gain: 0.12 });
-    sound.tone({ freq: 1046.5, dur: 0.6, type: 'sine', gain: 0.1, delay: 0.12 });
-    await wait(700);
-    this.onOpen();
-  }
-}
-
 /* ---------- ٣.٥ · العد التنازلي ---------- */
 class Countdown {
   constructor(born, onOpen) {
@@ -1704,7 +1644,7 @@ class Countdown {
     }
   }
 
-  isOpen() { return Date.now() >= this.gate; }
+  isOpen() { return DATA.preview === true ? true : Date.now() >= this.gate; }
 
   unit(n, one, two_, few, many) {
     if (n === 1) return one;
@@ -1983,7 +1923,6 @@ class App {
     this.song = new Song();
     this.countdown = new Countdown(DATA.born, () => this.onUnlocked());
     this.wish = new Wish($('#wish-canvas'));
-    this.envelope = new Envelope($('#envelope'), this.screens.intro, () => this.goTo('lock'));
     $('#today').textContent = new Intl.DateTimeFormat('ar-EG', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).format(new Date());
@@ -2202,10 +2141,8 @@ class App {
   async start() {
     this.paintDigits();
     try { await document.fonts.ready; } catch (e) { /* خطوط النظام */ }
-    let unlocked = false;
-    try { unlocked = localStorage.getItem('dodo:unlocked') === '1'; } catch (e) { /* مش متاح */ }
     await wait(120);
-    this.goTo(unlocked ? 'lock' : 'intro');
+    this.goTo('lock');
   }
 }
 
